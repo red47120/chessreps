@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172638"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ChessLab">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
+<title>ChessLab — Repertoire Studio</title>
+<style>
+:root{--navy:#172638;--navy2:#263b50;--muted:#69798a;--line:#dce3e9;--bg:#f4f6f8;--light:#f0d9b5;--dark:#b58863;--green:#276b48}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{border:0;border-radius:9px;padding:9px 12px;background:var(--navy);color:#fff;font-weight:650;cursor:pointer}button.alt{background:#e7edf2;color:var(--navy)}button.warn{background:#8a3434}button:disabled{opacity:.45;cursor:not-allowed}
+header{background:var(--navy);color:white;padding:13px max(15px,calc((100vw - 1280px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:20px;font-weight:850}.brand span{color:#b7d7c3}header small{color:#c5d2df}
+main{max-width:1280px;margin:auto;padding:18px 15px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.top h1{font-size:clamp(22px,3vw,30px);margin:0}.top p{margin:4px 0;color:var(--muted)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tab{background:#e7edf2;color:var(--navy)}.tab.active{background:var(--navy);color:#fff}
+.workspace{display:grid;grid-template-columns:270px minmax(320px,1fr) minmax(280px,.88fr);gap:14px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}.panel h2{font-size:16px;margin:0 0 11px}
+.section-list,.tree{display:flex;flex-direction:column;gap:6px}.section{width:100%;text-align:left;background:#f0f3f6;color:var(--navy);padding:10px;border:1px solid transparent}.section.active{background:#e6f0e9;border-color:#a9cbb5}.section small{display:block;color:var(--muted);font-weight:400}
+.field{display:flex;flex-direction:column;gap:4px;margin:8px 0}.field label{font-size:12px;font-weight:700;color:#536478}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px;background:#fff;color:var(--navy)}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.row>*{min-width:0}.boardwrap{max-width:610px;margin:auto}.board{display:grid;grid-template-columns:repeat(8,1fr);border:5px solid #26394a;border-radius:5px;overflow:hidden;aspect-ratio:1;touch-action:manipulation}
+.sq{display:flex;align-items:center;justify-content:center;position:relative;aspect-ratio:1;border-radius:0;padding:0;font-size:clamp(27px,5vw,58px);line-height:1;user-select:none;color:#161616}.sq.l{background:var(--light)}.sq.d{background:var(--dark)}.sq.sel{box-shadow:inset 0 0 0 4px #e7c84f}.sq.target:after{content:"";position:absolute;width:22%;height:22%;border-radius:50%;background:#276b48a8}.sq.capture:after{content:"";position:absolute;inset:4px;border:4px solid #276b48a8;border-radius:50%}.coord{position:absolute;left:3px;top:2px;font-size:9px;line-height:1;color:#3339}.piece{filter:drop-shadow(0 1px 1px #0004)}
+.status{min-height:22px;margin:9px 0;font-weight:700;color:#40566c}.movebox{background:#f3f6f8;border-radius:9px;padding:9px;min-height:40px;max-height:100px;overflow:auto;font:13px/1.7 ui-monospace,monospace}
+.tree{max-height:470px;overflow:auto}.tree-row{display:flex;align-items:center;gap:5px;min-width:0}.tree-node{background:#f0f3f6;color:#24394d;text-align:left;padding:6px 8px;font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tree-node.current{background:#dcece1;outline:1px solid #91b99d}.tree-indent{border-left:1px solid #d5dfe6;margin-left:9px;padding-left:9px;display:flex;flex-direction:column;gap:5px}.muted{color:var(--muted);font-size:12px}.pill{font-size:11px;background:#edf1f4;padding:3px 7px;border-radius:20px;color:#506276}
+.moves{display:flex;flex-wrap:wrap;gap:3px}.movechip{background:#edf1f4;color:#2b4054;padding:3px 6px;font:12px ui-monospace,monospace;border-radius:5px}
+.explorer-move{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #edf0f2;padding:7px 0}.explorer-move:last-child{border:0}.explorer-move button{padding:6px 8px;font-size:12px}.bar{height:5px;background:#e8edf0;border-radius:8px;overflow:hidden;margin-top:4px}.bar span{display:block;height:100%;background:#7ba88b}
+.hidden{display:none!important}.note{font-size:12px;color:var(--muted)}.empty{padding:12px;text-align:center;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:13px}
+@media(max-width:1050px){.workspace{grid-template-columns:230px minmax(300px,1fr)}.rightpanel{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.rightpanel>.panelpart{min-width:0}}
+@media(max-width:700px){main{padding:13px 10px 30px}.workspace{grid-template-columns:1fr}.rightpanel{grid-column:auto;display:block}.panel{padding:11px}.boardwrap{max-width:min(100%,560px)}.top{align-items:flex-start;flex-direction:column}}
+</style></head><body>
+<header><div class="brand">♟ Chess<span>Lab</span></div><small>Repertoire Studio · v0.2</small></header>
+<main>
+<div class="top"><div><h1>Build your chess repertoire</h1><p>Organise openings as branches, add moves on the board, and explore master-game trends.</p></div><span class="pill">Local-first · PWA</span></div>
+<div class="tabs"><button class="tab active" data-tab="editor">Repertoire editor</button><button class="tab" data-tab="study">Study</button><button class="tab" data-tab="data">Import & backup</button></div>
+<section id="editor" class="tabpage">
+<div class="workspace">
+<aside class="panel">
+<h2>Repertoire folders</h2><div id="sections" class="section-list"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:13px 0">
+<h2>New folder</h2>
+<div class="field"><label for="newName">Name</label><input id="newName" placeholder="e.g. Black vs 1.e4"></div>
+<div class="field"><label for="newSide">Repertoire side</label><select id="newSide"><option>White</option><option>Black</option></select></div>
+<button id="addSection" style="width:100%">Create folder</button>
+<p class="note" style="margin-top:10px">Suggested folders: White — 1.e4; Black vs 1.e4; Black vs 1.d4; Black vs 1.c4; Black vs 1.Nf3.</p>
+</aside>
+<section class="panel">
+<h2>Board & move entry <span class="pill" id="sidePill">White to move</span></h2>
+<div class="boardwrap"><div id="board" class="board"></div></div>
+<div class="status" id="status">Select a piece, then a highlighted square.</div>
+<div class="row"><button class="alt" id="undo">Undo</button><button class="alt" id="flip">Flip board</button><button class="alt" id="start">Start position</button></div>
+<h2 style="margin-top:16px">Current line</h2><div id="currentMoves" class="movebox">No moves in this line.</div>
+<div class="field"><label for="nodeNote">Notes for this position</label><textarea id="nodeNote" rows="2" placeholder="Plans, ideas, traps, move-order notes..."></textarea></div>
+<button id="saveNote" class="alt">Save position notes</button>
+</section>
+<aside class="rightpanel">
+<div class="panel panelpart">
+<div class="row" style="justify-content:space-between"><h2>Variation tree</h2><span class="pill" id="branchCount">0 branches</span></div>
+<p class="note">Play moves on the board to add them. Playing a different move from an existing position creates a sibling branch.</p>
+<div id="tree" class="tree"></div>
+<div class="row" style="margin-top:10px"><button id="deleteBranch" class="warn">Delete selected branch</button></div>
+</div>
+<div class="panel panelpart">
+<div class="row" style="justify-content:space-between"><h2>Opening explorer</h2><span class="pill">Masters database</span></div>
+<p class="note">Look up popular continuations for the current board position using Lichess' public master-game database.</p>
+<div class="row"><button id="explore" style="flex:1">Explore this position</button></div>
+<div id="explorerResult" style="margin-top:9px"><div class="empty">Choose a position, then explore its most-played moves.</div></div>
+<p class="note" style="margin-top:8px">Source: Lichess Masters database. Internet connection required.</p>
+</div>
+</aside>
+</div></section>
+<section id="study" class="tabpage hidden">
+<div class="panel"><h2>Repertoire practice</h2><p class="note">Choose a folder and variation. ChessLab will quiz you on the moves from the current repertoire tree.</p>
+<div class="row"><div class="field" style="flex:1"><label for="studySection">Folder</label><select id="studySection"></select></div><div class="field" style="flex:1"><label for="studyNode">Variation</label><select id="studyNode"></select></div><button id="beginStudy">Start</button></div>
+<div id="studyArea" class="hidden" style="margin-top:14px;background:#f1f6f2;border:1px solid #d6e5da;border-radius:11px;padding:13px">
+<div id="studyPrompt" style="font-weight:700">Ready?</div><div class="row" style="margin-top:9px"><button id="showStudyMove">Reveal next move</button><button class="alt" id="resetStudy">Restart</button></div><p id="studyInfo" class="note"></p>
+</div></div></section>
+<section id="data" class="tabpage hidden">
+<div class="panel"><h2>Import and backup</h2><p class="note">PGN import currently adds the main line as a branch. Export the whole folder as a PGN main line per variation in a future update; for now, use JSON backup to preserve the full tree.</p>
+<div class="field"><label for="pgn">Paste PGN</label><textarea id="pgn" rows="5" placeholder='[Event "My line"]&#10;1. e4 e5 2. Nf3 Nc6'></textarea></div><button id="importPgn">Import PGN into selected folder</button><p id="pgnMsg" class="note"></p>
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<div class="row"><button id="exportBackup">Export full backup</button><button class="alt" id="importBackup">Import backup</button><input id="backupFile" type="file" accept="application/json" class="hidden"></div>
+<p class="note" style="margin-top:10px">Data is stored in this browser on this device. Use backup/restore to transfer between devices until cloud sync is added.</p></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/cjs/chess.js"></script>
+<script>
+(()=> {
+ const Chess=window.Chess;if(!Chess){alert('Chess rules library failed to load. Please connect to the internet and refresh.');return}
+ const $=id=>document.getElementById(id), START=new Chess().fen();
+ const pieces={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'}};
+ const uid=()=>Math.random().toString(36).slice(2,10);
+ const newRoot=()=>({id:'root',uci:null,san:null,fen:START,note:'',children:[]});
+ const defaults=[
+  {id:'white-e4',name:'White — 1.e4',side:'White',root:newRoot()},
+  {id:'black-e4',name:'Black vs 1.e4',side:'Black',root:newRoot()},
+  {id:'black-d4',name:'Black vs 1.d4',side:'Black',root:newRoot()},
+  {id:'black-flank',name:'Black vs flank openings',side:'Black',root:newRoot()}
+ ];
+ let folders=read(),activeId=folders[0]?.id||'white-e4',currentId='root',game=new Chess(),selected=null,targets=[],flipped=false,study=null;
+ if(!folders.length){folders=defaults;write()}
+ function read(){try{return JSON.parse(localStorage.getItem('chesslab-tree')||'[]')}catch(e){return []}}
+ function write(){localStorage.setItem('chesslab-tree',JSON.stringify(folders));renderFolders();renderTree();fillStudy()}
+ function folder(){return folders.find(x=>x.id===activeId)}
+ function findNode(node,id){if(node.id===id)return node;for(const c of node.children){const r=findNode(c,id);if(r)return r}return null}
+ function parentOf(node,id,parent=null){if(node.id===id)return parent;for(const c of node.children){const r=parentOf(c,id,node);if(r)return r}return null}
+ function pathTo(node,id,path=[]){if(node.id===id)return path;for(const c of node.children){const r=pathTo(c,id,[...path,c]);if(r)return r}return null}
+ function setCurrent(id){const f=folder(),path=pathTo(f.root,id);if(!path)return;currentId=id;game=new Chess();for(const n of path)game.move(n.san);selected=null;targets=[];renderBoard();renderTree();$('nodeNote').value=findNode(f.root,id).note||''}
+ function renderFolders(){const el=$('sections');el.innerHTML='';folders.forEach(f=>{const b=document.createElement('button');b.className='section'+(f.id===activeId?' active':'');b.innerHTML=`${esc(f.name)}<small>${esc(f.side)} · ${countNodes(f.root)-1} saved moves</small>`;b.onclick=()=>{activeId=f.id;currentId='root';game=new Chess();selected=null;targets=[];renderFolders();renderBoard();renderTree();$('nodeNote').value='';fillStudy()};el.append(b)})}
+ function countNodes(n){return 1+n.children.reduce((a,c)=>a+countNodes(c),0)}
+ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function renderBoard(){
+  const el=$('board');el.innerHTML='';const files=flipped?'hgfedcba':'abcdefgh',ranks=flipped?'12345678':'87654321';
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++){const sq=files[f]+ranks[r],p=game.get(sq),light=(('abcdefgh'.indexOf(sq[0])+Number(sq[1]))%2===1);
+   const b=document.createElement('button');b.className='sq '+(light?'l':'d');if(selected===sq)b.classList.add('sel');if(targets.includes(sq))b.classList.add(p?'capture':'target');
+   if(r===0){const c=document.createElement('span');c.className='coord';c.textContent=ranks[r];b.append(c)}
+   if(f===7){const c=document.createElement('span');c.className='coord';c.style.left='auto';c.style.right='3px';c.style.top='auto';c.style.bottom='2px';c.textContent=files[f];b.append(c)}
+   if(p){const s=document.createElement('span');s.className='piece';s.textContent=pieces[p.color][p.type];b.append(s)}
+   b.onclick=()=>square(sq);el.append(b)
+  }
+  $('sidePill').textContent=game.turn()==='w'?'White to move':'Black to move';
+  $('status').textContent=game.isCheckmate()?'Checkmate':game.isDraw()?'Draw':(game.turn()==='w'?'White':'Black')+' to move'+(game.isCheck()?' · Check':'')+'.';
+  const san=game.history();$('currentMoves').textContent=san.length?san.map((m,i)=>(i%2===0?Math.floor(i/2)+1+'. ':'')+m).join('  '):'No moves in this line.';
+ }
+ function square(sq){
+  if(selected&&targets.includes(sq)){const p=game.get(selected);let promotion='q';if(p?.type==='p'&&(sq[1]==='1'||sq[1]==='8')){promotion=(prompt('Promote to q, r, b or n?','q')||'q').toLowerCase();if(!'qrbn'.includes(promotion))promotion='q'}
+   try{const move=game.move({from:selected,to:sq,...(p?.type==='p'?{promotion}:{})});addMove(move);return}catch(e){}
+  }
+  const p=game.get(sq);if(p&&p.color===game.turn()){selected=sq;targets=game.moves({square:sq,verbose:true}).map(m=>m.to)}else{selected=null;targets=[]}renderBoard()
+ }
+ function addMove(move){
+  const f=folder(),parent=findNode(f.root,currentId);let child=parent.children.find(n=>n.uci===move.from+move.to+(move.promotion||''));if(!child){child={id:uid(),uci:move.from+move.to+(move.promotion||''),san:move.san,fen:game.fen(),note:'',children:[]};parent.children.push(child)}else{game=new Chess(child.fen)}
+  currentId=child.id;selected=null;targets=[];renderBoard();renderTree();$('nodeNote').value=child.note||'';write()
+ }
+ function renderTree(){
+  const f=folder();if(!f)return;const el=$('tree');el.innerHTML='';const total=countNodes(f.root)-1;$('branchCount').textContent=total+' moves';
+  if(!total){el.innerHTML='<div class="empty">No moves yet. Make a move on the board to create your first branch.</div>';return}
+  function draw(parent,container){parent.children.forEach(n=>{const row=document.createElement('div');row.className='tree-row';const b=document.createElement('button');b.className='tree-node'+(n.id===currentId?' current':'');b.textContent=n.san;b.title=n.san+' · '+n.uci;b.onclick=()=>setCurrent(n.id);row.append(b);container.append(row);if(n.children.length){const nest=document.createElement('div');nest.className='tree-indent';container.append(nest);draw(n,nest)}})}
+  draw(f.root,el)
+ }
+ function renderAll(){renderFolders();renderBoard();renderTree();fillStudy()}
+ $('addSection').onclick=()=>{const name=$('newName').value.trim();if(!name){alert('Give this repertoire folder a name.');return}const f={id:uid(),name,side:$('newSide').value,root:newRoot()};folders.push(f);activeId=f.id;currentId='root';game=new Chess();$('newName').value='';write();renderAll()}
+ $('undo').onclick=()=>{if(currentId==='root')return;const p=parentOf(folder().root,currentId);if(p)setCurrent(p.id)};
+ $('start').onclick=()=>setCurrent('root');$('flip').onclick=()=>{flipped=!flipped;renderBoard()};
+ $('saveNote').onclick=()=>{const n=findNode(folder().root,currentId);n.note=$('nodeNote').value;write();$('status').textContent='Position notes saved.'};
+ $('deleteBranch').onclick=()=>{if(currentId==='root'){alert('The root position cannot be deleted.');return}const p=parentOf(folder().root,currentId);if(!p)return;if(!confirm('Delete this move and all variations below it?'))return;p.children=p.children.filter(c=>c.id!==currentId);setCurrent(p.id);write()};
+ function explorer(){
+  $('explorerResult').innerHTML='<div class="empty">Looking up master-game statistics…</div>';
+  const url='https://explorer.lichess.ovh/masters?fen='+encodeURIComponent(game.fen())+'&moves=10&topGames=0';
+  fetch(url).then(r=>{if(!r.ok)throw Error('Explorer request failed ('+r.status+')');return r.json()}).then(data=>{
+   const moves=data.moves||[];if(!moves.length){$('explorerResult').innerHTML='<div class="empty">No master-game continuations found for this position.</div>';return}
+   const total=moves.reduce((s,m)=>s+m.white+m.draws+m.black,0);let html='';
+   if(data.opening?.name)html+=`<div class="note" style="margin-bottom:7px"><b>${esc(data.opening.name)}</b>${data.opening.eco?' · '+esc(data.opening.eco):''}</div>`;
+   html+=`<div class="note">Position games represented by listed moves: ${total.toLocaleString()}</div>`;
+   moves.forEach(m=>{const n=m.white+m.draws+m.black,pct=total?100*n/total:0,score=n?Math.round(100*(m.white+.5*m.draws)/n):0;
+    html+=`<div class="explorer-move"><div style="flex:1;min-width:0"><b>${esc(m.san)}</b><div class="note">${n.toLocaleString()} games · ${score}% White score</div><div class="bar"><span style="width:${pct}%"></span></div></div><button data-uci="${esc(m.uci)}">Add move</button></div>`});
+   $('explorerResult').innerHTML=html;$('explorerResult').querySelectorAll('button[data-uci]').forEach(b=>b.onclick=()=>{const u=b.dataset.uci;const from=u.slice(0,2),to=u.slice(2,4),promotion=u[4];try{const m=game.move({from,to,...(promotion?{promotion}:{})});addMove(m)}catch(e){alert('That database move is not legal in the current position.')}});
+  }).catch(e=>$('explorerResult').innerHTML=`<div class="empty">Could not reach the Lichess database. Check your connection and try again. <br>${esc(e.message)}</div>`)
+ }
+ $('explore').onclick=explorer;
+ function getLeaves(n,path=[],out=[]){if(!n.children.length){if(path.length)out.push({id:n.id,label:path.map(x=>x.san).join(' '),path});return out}n.children.forEach(c=>getLeaves(c,[...path,c],out));return out}
+ function fillStudy(){const s=$('studySection');if(!s)return;s.innerHTML='';folders.forEach(f=>{const o=document.createElement('option');o.value=f.id;o.textContent=f.name;s.append(o)});s.value=activeId;fillStudyNodes()}
+ function fillStudyNodes(){const f=folders.find(x=>x.id===$('studySection').value)||folder(),s=$('studyNode');s.innerHTML='';if(!f)return;const leaves=getLeaves(f.root);leaves.forEach(l=>{const o=document.createElement('option');o.value=l.id;o.textContent=l.label;s.append(o)});if(!leaves.length){const o=document.createElement('option');o.textContent='No saved lines yet';o.value='';s.append(o)}}
+ $('studySection').onchange=fillStudyNodes;
+ $('beginStudy').onclick=()=>{const f=folders.find(x=>x.id===$('studySection').value),leaf=findNode(f.root,$('studyNode').value);if(!leaf)return;const path=pathTo(f.root,leaf.id);study={moves:path.map(n=>n.san),index:0};$('studyArea').classList.remove('hidden');$('studyPrompt').textContent='Ready to practise '+path.length+' moves?';$('studyInfo').textContent='Reveal moves one at a time and try to recall the continuation.'};
+ $('showStudyMove').onclick=()=>{if(!study)return;if(study.index>=study.moves.length){$('studyPrompt').textContent='Variation complete!';return}const i=study.index++;$('studyPrompt').textContent='Move '+(i+1)+' / '+study.moves.length+': '+study.moves[i];$('studyInfo').textContent='Try to remember the position and plan before revealing the next move.'};
+ $('resetStudy').onclick=()=>{if(study){study.index=0;$('studyPrompt').textContent='Restarted. Ready?'}};
+ $('studySection').addEventListener('change',fillStudyNodes);
+ $('importPgn').onclick=()=>{try{const temp=new Chess();temp.loadPgn($('pgn').value);const f=folder();let parent=f.root;temp.history({verbose:true}).forEach(m=>{let child=parent.children.find(n=>n.uci===m.from+m.to+(m.promotion||''));if(!child){child={id:uid(),uci:m.from+m.to+(m.promotion||''),san:m.san,fen:'',note:'',children:[]};parent.children.push(child)}const replay=new Chess(parent.fen);replay.move(m.san);child.fen=replay.fen();parent=child});setCurrent(parent.id);write();$('pgnMsg').textContent='PGN main line imported. Variations inside the PGN are not yet imported in this version.'}catch(e){$('pgnMsg').textContent='Could not import PGN: '+e.message}};
+ function download(name,data,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+ $('exportBackup').onclick=()=>download('chesslab-repertoire-backup.json',JSON.stringify({version:2,folders},null,2),'application/json');
+ $('importBackup').onclick=()=>$('backupFile').click();
+ $('backupFile').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data.folders))throw Error('Not a ChessLab backup');folders=data.folders;activeId=folders[0]?.id;currentId='root';game=new Chess();write();renderAll();alert('Backup restored.')}catch(err){alert('Import failed: '+err.message)}e.target.value=''};
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='study')fillStudy()});
+ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ function escAttr(s){return esc(s)}
+ renderAll();$('nodeNote').value='';
+})();
+</script></body></html>
